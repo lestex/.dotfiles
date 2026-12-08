@@ -23,7 +23,8 @@ fi
 
 # Resolve the engine against the real HOME before switching to a throwaway one.
 THEME_SWITCHER_ENGINE=$("$COMMAND" engine)
-export THEME_SWITCHER_ENGINE
+THEME_SWITCHER_BACKGROUNDS=$("$COMMAND" engine backgrounds)
+export THEME_SWITCHER_ENGINE THEME_SWITCHER_BACKGROUNDS
 
 tmp=$(mktemp -d)
 cleanup() {

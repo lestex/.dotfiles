@@ -40,7 +40,7 @@ The order matters in places: `tools` brings the real `git` the later steps clone
 
 A Homebrew package is installed only when `brew list` doesn't show it; **nothing is ever upgraded**, so run `brew upgrade` yourself. Write a formula under the name `brew list` shows (`gnupg`, not its alias `gpg`), or it is reinstalled with a warning on every run.
 
-Language and tool versions are in `.config/mise/config.toml` (see [Shell](shell.md#languages-and-tools)). Other pinned versions sit in `scripts/common`: Alacritty (version and the checksum of its download) and the theme engine's commit.
+Language and tool versions are in `.config/mise/config.toml` (see [Shell](shell.md#languages-and-tools)). Other pinned versions sit in `scripts/common`: Alacritty (version and the checksum of its download), and the commits of the theme engine and its wallpapers repo.
 
 ## Re-running
 

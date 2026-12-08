@@ -67,8 +67,9 @@ An installed theme is someone else's git repo, so only its colors and images are
 | Path | What |
 |---|---|
 | `~/.local/share/theme-switcher/.engine` | the theme engine, at the commit pinned in `scripts/common` |
+| `~/.local/share/theme-switcher/.backgrounds` | the engine's wallpapers repo, also pinned there; only its file list until a theme is used |
 | `~/.local/state/theme-switcher/current/theme/` | the generated files for the current theme |
 | `~/.local/share/theme-switcher/<theme>/backgrounds/` | wallpapers, downloaded the first time a theme is used |
 | `~/.config/theme-switcher/themes/` | your own and installed themes |
 
-The engine is pinned so an upstream change can't break theme switching unnoticed: CI tests against the pin. Bump `THEME_ENGINE_REF` deliberately, with `.claude/skills/update-theme-engine/check.sh` (the `update-theme-engine` Claude Code skill), which reports what a new release changes and tests theme-switcher against it without touching your setup. The pin is the engine's v4.5.0 release, whose renderer needs GNU awk: `gawk` is a base tool, and theme-switcher stops with "brew install gawk" without it.
+The engine is pinned so an upstream change can't break theme switching unnoticed: CI tests against the pin. Bump `THEME_ENGINE_REF` deliberately, with `.claude/skills/update-theme-engine/check.sh` (the `update-theme-engine` Claude Code skill), which reports what a new release changes and tests theme-switcher against it without touching your setup. The pin is the engine's v4.6.0 release, whose renderer needs GNU awk: `gawk` is a base tool, and theme-switcher stops with "brew install gawk" without it. Since 4.6 the engine ships its themes' wallpapers from a separate repo, pinned beside it as `THEME_BACKGROUNDS_REF`; move both together.

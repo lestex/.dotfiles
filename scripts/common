@@ -94,5 +94,8 @@ ALACRITTY_DMG_SHA256=ad8d7de35fb38e43184776cac6dfee05ca325caa0b6639a06a55e54e4b0
 # theme-switcher's engine (palettes, templates, renderer), fetched by
 # steps/90-themes with `theme-switcher engine install`. A full commit SHA, since
 # a tag can move; bump it deliberately, and CI runs tests/theme-switcher-test.sh
-# against it. Currently the v4.5.0 release.
-THEME_ENGINE_REF=ac2690cd7be4f47e4a255f5e2e78d904d436b068
+# against it. Currently the v4.6.0 release.
+THEME_ENGINE_REF=1b37ae97a9c2f52ed8ad156182f6b6505175d10e
+# Since 4.6 the engine's wallpapers come from a repo of their own, fetched with
+# the engine and pinned the same way. Currently the v2026.12.01 release.
+THEME_BACKGROUNDS_REF=9296ce85bd77913e15ec20176d72e6d57d698295
