@@ -128,7 +128,14 @@ G diff -M --numstat "$from" "$to" -- themes "${TEXT_ONLY[@]}" | awk -F '\t' '$1 
 section "Wallpapers"
 image_re=$(sed -nE "s/^IMAGE_PATTERN='(.*)'$/\\1/p" "$SWITCHER")
 echo "extensions in $tag (files directly in backgrounds/):"
-G ls-tree -r --name-only "$to" themes | grep -E '^themes/[^/]+/backgrounds/[^/]+$' | sed -E 's/.*\.//' | tr 'A-Z' 'a-z' | sort | uniq -c | sed 's/^/ /'
+walls=$(G ls-tree -r --name-only "$to" themes | grep -E '^themes/[^/]+/backgrounds/[^/]+$' || true)
+if [[ -n $walls ]]; then
+  sed -E 's/.*\.//' <<<"$walls" | tr 'A-Z' 'a-z' | sort | uniq -c | sed 's/^/ /'
+else
+  echo "   none"
+  had=$(G ls-tree -r --name-only "$from" themes | grep -cE '^themes/[^/]+/backgrounds/[^/]+$' || true)
+  ((had == 0)) || flag "$tag ships no wallpapers in themes/*/backgrounds/ ($had at $from_tag); find where they went: git log $from..$to -- 'themes/*/backgrounds'"
+fi
 while read -r f; do
   flag "wallpaper $f does not match theme-switcher's IMAGE_PATTERN"
 done < <(G ls-tree -r --name-only "$to" themes | grep -E '^themes/[^/]+/backgrounds/[^/]+$' | grep -viE "$image_re" || true)
