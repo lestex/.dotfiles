@@ -41,7 +41,7 @@ It takes a few minutes and changes nothing outside a temp dir. It needs `gh`, ne
 |---|---|
 | Versions | the pin, the target, prerelease or not, commit count |
 | Themes | added, removed (with the upstream commit), changed text files; whether the themes the installer and tests use still exist; whether this Mac's current theme is gone |
-| Wallpapers | file types; any type `IMAGE_PATTERN` misses; subfolders, which are skipped |
+| Wallpapers | file types; any type `IMAGE_PATTERN` misses; subfolders, which are skipped. Since 4.6 they come from the wallpapers repo (`BACKGROUNDS_REPO`): its pin and latest release, and engine themes it has none for |
 | Templates | added or changed `default/themed/*.tpl`; new `{{ function ... }}` syntax |
 | Engine scripts | each script theme-switcher runs or stands in for: changed, unchanged or gone; engine commands those scripts call that theme-switcher doesn't provide |
 | GNU-only features | uses of GNU-only tool features in those scripts, at the pin and at the target |
@@ -69,6 +69,8 @@ Re-run `check.sh` after each fix until it exits 0.
 ### 4. Move the pin
 
 In `scripts/common`, set `THEME_ENGINE_REF` to the full SHA printed after `to:`. Change the comment above it to `Currently the <tag> release.`
+
+The wallpapers repo is pinned beside it as `THEME_BACKGROUNDS_REF`. When the Wallpapers section prints a `note:` about a newer wallpapers release, move that pin to the SHA it gives too, and update its comment the same way.
 
 Then:
 
@@ -122,3 +124,6 @@ PR: title as the commit. The body lists added and removed themes, each fix with 
   - The renderer started calling `$ENGINE_NAME-theme-set-glass`, for Hyprland only. Fix: a no-op stand-in.
   - 16 themes gained `backgrounds/intros/` video folders. Fix: only files count as wallpapers.
   - Wallpapers moved to `.webp`. Fix: a test change only; theme-switcher already converted them.
+- **4.5.0 → 4.6.0:**
+  - Wallpapers left the engine repo for `$ENGINE_NAME-themes-backgrounds` (`<theme>/<image>`), which upstream packages separately; a theme without any gets a generated logo wallpaper there, a solid color here. Fix: `BACKGROUNDS_REPO` in theme-switcher, pinned as `THEME_BACKGROUNDS_REF`, fetched by `engine install` as a bare blobless clone; `background_source` reads it, or an older engine's `backgrounds/`.
+  - The renderer calls `$ENGINE_NAME-theme-icon-palette`, but only in its icons-only mode, which theme-switcher never runs. Fix: a no-op stand-in, to keep the check quiet and the call safe.

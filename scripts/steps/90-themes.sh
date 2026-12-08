@@ -3,8 +3,9 @@
 #
 # The engine is fetched at the commit pinned by
 # THEME_ENGINE_REF in scripts/common (a sparse checkout under
-# ~/.local/share/theme-switcher/.engine; rerunning at the same commit is a
-# no-op). Runs after 70-configs: Ghostty, Alacritty, kitty and tmux include the
+# ~/.local/share/theme-switcher/.engine), and its wallpapers repo at
+# THEME_BACKGROUNDS_REF (a bare partial clone in .backgrounds beside it);
+# rerunning at the same commits is a no-op. Runs after 70-configs: Ghostty, Alacritty, kitty and tmux include the
 # files it generates, btop and Neovim are pointed at its btop.theme and
 # neovim.lua, and VS Code selects the theme.
 set -euo pipefail
@@ -16,7 +17,7 @@ mkdir -p "$HOME/.local/bin"
 cp local/bin/theme-switcher "$HOME/.local/bin/theme-switcher"
 
 state="$HOME/.local/state/theme-switcher/current"
-if ! "$HOME/.local/bin/theme-switcher" engine install "$THEME_ENGINE_REF"; then
+if ! "$HOME/.local/bin/theme-switcher" engine install "$THEME_ENGINE_REF" "$THEME_BACKGROUNDS_REF"; then
   pretty_print "${yellow}Could not install the theme engine, skipping theme setup ...${neutral}"
 elif [ -f "$state/theme.name" ]; then
   pretty_print "${yellow}Theme $(cat "$state/theme.name") already set, skipping ...${neutral}"

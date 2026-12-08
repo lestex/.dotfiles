@@ -26,7 +26,10 @@
 #                                       (--catalog: gallery themes; Enter installs)
 #   theme-switcher preview <name>       print a theme's palette, and in Ghostty/kitty its screenshot
 #   theme-switcher engine               path of the theme engine checkout in use
-#   theme-switcher engine install <sha> fetch the engine at a pinned commit (the installer does this)
+#   theme-switcher engine install <sha> [<backgrounds sha>]
+#                                       fetch the engine, and its wallpapers repo, at pinned commits
+#                                       (the installer does this)
+#   theme-switcher engine backgrounds   path of the wallpapers clone in use
 #
 # State:
 #   ~/.local/state/theme-switcher/current/theme/        generated configs (terminals include these)
@@ -39,6 +42,8 @@
 # Environment:
 #   THEME_SWITCHER_ENGINE         engine checkout to use instead of the managed one
 #                                 (default ~/.local/share/theme-switcher/.engine)
+#   THEME_SWITCHER_BACKGROUNDS    clone of the engine's wallpapers repo to use instead of the managed one
+#                                 (default ~/.local/share/theme-switcher/.backgrounds)
 #   THEME_SWITCHER_NO_DESKTOP=1   leave macOS alone: no desktop picture, appearance or accent color
 #   THEME_SWITCHER_TERMINALS      process names to repaint (default "ghostty alacritty kitty"; empty = none)
 #   THEME_SWITCHER_APPS           apps to reload after a switch (default "btop nvim code"; empty = none)
@@ -64,12 +69,22 @@ ENGINE_REPO="https://github.com/omacom/$ENGINE_NAME.git"
 # a theme's imported backgrounds beside it.
 ENGINE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/theme-switcher/.engine"
 ENGINE_PATH=${THEME_SWITCHER_ENGINE:-$ENGINE_HOME}
+# Since 4.6 the engine's themes ship their wallpapers from a repo of their own,
+# laid out <theme>/<image>. `engine install` keeps a bare partial clone of it
+# here, and wallpapers are read from it on demand. Older engines keep them in
+# themes/<theme>/backgrounds/, which is still read when present.
+BACKGROUNDS_REPO="https://github.com/omacom/$ENGINE_NAME-themes-backgrounds.git"
+BACKGROUNDS_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/theme-switcher/.backgrounds"
+BACKGROUNDS_PATH=${THEME_SWITCHER_BACKGROUNDS:-$BACKGROUNDS_HOME}
 ENGINE_COLOR="$ENGINE_NAME-theme-color"
 ENGINE_OSC="$ENGINE_NAME-theme-osc"
 ENGINE_RENDER="$ENGINE_NAME-theme-set-templates"
 ENGINE_FROM_ALACRITTY="$ENGINE_NAME-theme-colors-from-alacritty"
 # Called by the renderer for Hyprland's glassy windows, which macOS has not.
 ENGINE_GLASS="$ENGINE_NAME-theme-set-glass"
+# Called by the renderer only in its icons-only mode (Linux app icons), which
+# theme-switcher never runs; stood in for in case that changes.
+ENGINE_ICON_PALETTE="$ENGINE_NAME-theme-icon-palette"
 STATE_DIR="$HOME/.local/state/theme-switcher/current"
 THEME_DIR="$STATE_DIR/theme"
 NEXT_THEME_DIR="$STATE_DIR/next-theme"
@@ -136,6 +151,33 @@ install_engine() {
   echo "Theme engine installed at ${ref:0:12}"
 }
 
+# The wallpapers repo at one commit: a bare clone without history or blobs, so
+# git fetches a theme's images only when they are first imported.
+install_backgrounds() {
+  local ref="$1"
+  local dir="$BACKGROUNDS_HOME"
+
+  [[ $ref =~ ^[0-9a-f]{40}$ ]] || die "engine install needs a full 40-character commit SHA for the backgrounds: $ref"
+
+  if [[ $(git -C "$dir" rev-parse HEAD 2>/dev/null || true) == "$ref" ]]; then
+    echo "Theme backgrounds already at ${ref:0:12}"
+    return 0
+  fi
+
+  if [[ ! -f $dir/HEAD ]]; then
+    rm -rf "$dir"
+    git init -q --bare "$dir"
+    git -C "$dir" remote add origin "$BACKGROUNDS_REPO"
+  else
+    git -C "$dir" remote set-url origin "$BACKGROUNDS_REPO"
+  fi
+  git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$ref"
+  git -C "$dir" update-ref --no-deref HEAD FETCH_HEAD
+
+  [[ $(git -C "$dir" rev-parse HEAD) == "$ref" ]] || die "backgrounds clone is not at $ref"
+  echo "Theme backgrounds installed at ${ref:0:12}"
+}
+
 # The engine's scripts start with #!/bin/bash, which is 3.2 on macOS, and call
 # each other by name. Shims put them on PATH running under this bash instead.
 #
@@ -149,13 +191,15 @@ engine() {
 
   if [[ -z $ENGINE_SHIMS ]]; then
     ENGINE_SHIMS=$(mktemp -d)
-    local name
+    local name stand_in
     for name in "$ENGINE_COLOR" "$ENGINE_OSC" "$ENGINE_RENDER" "$ENGINE_FROM_ALACRITTY"; do
       printf '#!/bin/sh\nexec "%s" "%s/bin/%s" "$@"\n' "$BASH" "$ENGINE_PATH" "$name" >"$ENGINE_SHIMS/$name"
       chmod +x "$ENGINE_SHIMS/$name"
     done
-    printf '#!/bin/sh\nexit 0\n' >"$ENGINE_SHIMS/$ENGINE_GLASS"
-    chmod +x "$ENGINE_SHIMS/$ENGINE_GLASS"
+    for stand_in in "$ENGINE_GLASS" "$ENGINE_ICON_PALETTE"; do
+      printf '#!/bin/sh\nexit 0\n' >"$ENGINE_SHIMS/$stand_in"
+      chmod +x "$ENGINE_SHIMS/$stand_in"
+    done
     # The renderer uses gawk's RT; macOS awk has none and drops every newline.
     ln -s "$(command -v gawk)" "$ENGINE_SHIMS/awk"
 
@@ -326,18 +370,41 @@ theme_backgrounds() {
   find "$dir" -maxdepth 1 -type f | grep -iE "$IMAGE_PATTERN" | LC_ALL=C sort || true
 }
 
-# Backgrounds of the engine's themes. A full checkout (THEME_SWITCHER_ENGINE)
-# has them on disk; the managed one leaves them out of the working tree, and git
-# fetches just this theme's files from the partial clone on first read.
-engine_backgrounds() {
+# Where an engine theme's wallpapers are. Sets BG_DIR to a folder on disk (a
+# full engine checkout before 4.6, or a full clone of the wallpapers repo), or
+# BG_GIT and BG_PREFIX to a path in a partial clone, which git fetches just this
+# theme's files from on first read. Returns 1 when the theme has none.
+background_source() {
   local theme="$1"
-  local dir="$ENGINE_PATH/themes/$theme/backgrounds"
+  local repo prefix
+  BG_DIR="" BG_GIT="" BG_PREFIX=""
 
-  if [[ -d $dir ]]; then
-    find "$dir" -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort
-  elif git -C "$ENGINE_PATH" rev-parse --git-dir >/dev/null 2>&1; then
-    # Files only: some themes keep videos in backgrounds/intros/.
-    git -C "$ENGINE_PATH" ls-tree HEAD "themes/$theme/backgrounds/" 2>/dev/null |
+  # A bare clone has a HEAD file and git's own folders, which no theme may match.
+  for BG_DIR in "$ENGINE_PATH/themes/$theme/backgrounds" "$BACKGROUNDS_PATH/$theme"; do
+    [[ $BG_DIR == "$BACKGROUNDS_PATH/"* && -f $BACKGROUNDS_PATH/HEAD ]] && continue
+    [[ -d $BG_DIR ]] && return 0
+  done
+  BG_DIR=""
+  for repo in "$BACKGROUNDS_PATH" "$ENGINE_PATH"; do
+    prefix="$theme/"
+    [[ $repo == "$ENGINE_PATH" ]] && prefix="themes/$theme/backgrounds/"
+    git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || continue
+    if [[ -n $(git -C "$repo" ls-tree HEAD "$prefix" 2>/dev/null) ]]; then
+      BG_GIT="$repo" BG_PREFIX="$prefix"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# The names of an engine theme's wallpapers. Files only: since 4.5 some themes
+# keep videos in a subfolder (backgrounds/intros/).
+engine_backgrounds() {
+  background_source "$1" || return 0
+  if [[ -n $BG_DIR ]]; then
+    find "$BG_DIR" -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort
+  else
+    git -C "$BG_GIT" ls-tree HEAD "$BG_PREFIX" 2>/dev/null |
       awk -F '\t' '$1 ~ / blob / { sub(/.*\//, "", $2); print $2 }'
   fi
 }
@@ -348,11 +415,12 @@ copy_engine_background() {
   local dest="$3"
   local tmp
 
-  if [[ -f $ENGINE_PATH/themes/$theme/backgrounds/$name ]]; then
-    cp "$ENGINE_PATH/themes/$theme/backgrounds/$name" "$dest"
+  background_source "$theme" || return 0
+  if [[ -n $BG_DIR ]]; then
+    cp "$BG_DIR/$name" "$dest"
   else
     tmp=$(mktemp "$dest.XXXXXX")
-    git -C "$ENGINE_PATH" cat-file blob "HEAD:themes/$theme/backgrounds/$name" >"$tmp"
+    git -C "$BG_GIT" cat-file blob "HEAD:$BG_PREFIX$name" >"$tmp"
     mv "$tmp" "$dest"
   fi
 }
@@ -1256,7 +1324,12 @@ case "${1:-}" in
   engine)
     case "${2:-}" in
       "") require_engine; echo "$ENGINE_PATH" ;;
-      install) [[ -n ${3:-} ]] || die "usage: theme-switcher engine install <sha>"; install_engine "$3" ;;
+      backgrounds) echo "$BACKGROUNDS_PATH" ;;
+      install)
+        [[ -n ${3:-} ]] || die "usage: theme-switcher engine install <sha> [<backgrounds sha>]"
+        install_engine "$3"
+        [[ -z ${4:-} ]] || install_backgrounds "$4"
+        ;;
       *) usage; exit 1 ;;
     esac
     ;;

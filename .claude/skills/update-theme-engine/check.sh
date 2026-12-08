@@ -49,6 +49,11 @@ repo=${repo//\$ENGINE_NAME/$name}
 pin=$(sed -n 's/^THEME_ENGINE_REF=//p' "$ROOT/scripts/common")
 slug=$(sed -E 's#^https://github.com/##; s#\.git$##' <<<"$repo")
 [[ -n $name && -n $repo && $pin =~ ^[0-9a-f]{40}$ ]] || { echo "could not read ENGINE_NAME, ENGINE_REPO or THEME_ENGINE_REF" >&2; exit 2; }
+# Since 4.6 the wallpapers come from a repo of their own, pinned separately.
+bg_repo=$(sed -n 's/^BACKGROUNDS_REPO="\(.*\)"$/\1/p' "$SWITCHER")
+bg_repo=${bg_repo//\$ENGINE_NAME/$name}
+bg_slug=$(sed -E 's#^https://github.com/##; s#\.git$##' <<<"$bg_repo")
+bg_pin=$(sed -n 's/^THEME_BACKGROUNDS_REF=//p' "$ROOT/scripts/common")
 
 # The engine scripts theme-switcher runs directly, and the ones it stands in
 # for: every ENGINE_*="$ENGINE_NAME-..." line.
@@ -131,6 +136,29 @@ echo "extensions in $tag (files directly in backgrounds/):"
 walls=$(G ls-tree -r --name-only "$to" themes | grep -E '^themes/[^/]+/backgrounds/[^/]+$' || true)
 if [[ -n $walls ]]; then
   sed -E 's/.*\.//' <<<"$walls" | tr 'A-Z' 'a-z' | sort | uniq -c | sed 's/^/ /'
+elif [[ -n $bg_repo && $bg_pin =~ ^[0-9a-f]{40}$ ]]; then
+  echo "   none; they come from $bg_repo"
+  bg="$work/bg"
+  git clone -q --bare --filter=blob:none "$bg_repo" "$bg"
+  git -C "$bg" fetch -q --tags origin
+  B() { git -C "$bg" "$@"; }
+  bg_latest=$(gh release view -R "$bg_slug" --json tagName -q .tagName 2>/dev/null || true)
+  echo "pinned:  $bg_pin ($(B describe --tags --exact-match "$bg_pin" 2>/dev/null || echo untagged))"
+  if [[ -n $bg_latest ]]; then
+    bg_latest_sha=$(B rev-parse --verify -q "$bg_latest^{commit}" || true)
+    echo "latest:  $bg_latest_sha ($bg_latest)"
+    [[ $bg_latest_sha == "$bg_pin" ]] ||
+      echo "note:    a newer wallpapers release; move THEME_BACKGROUNDS_REF to $bg_latest_sha with the engine"
+  fi
+  if B cat-file -e "$bg_pin^{commit}" 2>/dev/null; then
+    walls=$(B ls-tree -r --name-only "$bg_pin" | grep -E '^[^./][^/]*/[^/]+$' | sed 's#^#themes/#; s#/\([^/]*\)$#/backgrounds/\1#' || true)
+    echo "extensions at the pin:"
+    sed -E 's/.*\.//' <<<"$walls" | tr 'A-Z' 'a-z' | sort | uniq -c | sed 's/^/ /'
+    no_walls=$(comm -23 <(themes_at "$to" | LC_ALL=C sort) <(cut -d/ -f2 <<<"$walls" | LC_ALL=C sort -u) | tr '\n' ' ')
+    echo "themes with none there (solid background color): ${no_walls:-none}"
+  else
+    flag "THEME_BACKGROUNDS_REF $bg_pin is not a commit of $bg_repo"
+  fi
 else
   echo "   none"
   had=$(G ls-tree -r --name-only "$from" themes | grep -cE '^themes/[^/]+/backgrounds/[^/]+$' || true)
@@ -138,7 +166,7 @@ else
 fi
 while read -r f; do
   flag "wallpaper $f does not match theme-switcher's IMAGE_PATTERN"
-done < <(G ls-tree -r --name-only "$to" themes | grep -E '^themes/[^/]+/backgrounds/[^/]+$' | grep -viE "$image_re" || true)
+done < <(grep -E '^themes/[^/]+/backgrounds/[^/]+$' <<<"$walls" | grep -viE "$image_re" || true)
 subdirs=$(G ls-tree -r -d --name-only "$to" themes | grep -E '/backgrounds/' | sed -E 's#^themes/[^/]+/backgrounds/##' | sort | uniq -c || true)
 echo "subfolders of backgrounds/ (skipped, files only): ${subdirs:- none}"
 
@@ -223,10 +251,11 @@ done
 section "Tests against $tag"
 home="$work/home"
 mkdir -p "$home"
-if ! HOME=$home XDG_DATA_HOME="" "$SWITCHER" engine install "$to" >"$work/install.log" 2>&1; then
+if ! HOME=$home XDG_DATA_HOME="" "$SWITCHER" engine install "$to" ${bg_pin:+"$bg_pin"} >"$work/install.log" 2>&1; then
   cat "$work/install.log"; flag "theme-switcher engine install $to failed"
 else
   engine="$home/.local/share/theme-switcher/.engine"
+  export THEME_SWITCHER_BACKGROUNDS="$home/.local/share/theme-switcher/.backgrounds"
   for t in "$ROOT"/tests/*-test.sh; do
     grep -q 'local/bin/theme-switcher' "$t" || continue
     n=$(basename "$t")
