@@ -11,7 +11,6 @@ apps=(
   bitwarden
   rectangle
   hiddenbar
-  vlc
   # slack
   telegram
 )
