@@ -31,6 +31,18 @@ Terminal-specific keys:
 
 The status bar is at the top, and windows are numbered from 1. Its colors are the terminal's color names, so tmux follows the theme with the terminal.
 
+## Screensaver
+
+`screensaver` takes the whole terminal and animates `~/.config/screensaver/text.txt` with [ttfx](https://github.com/omacom/ttfx) effects (a Rust port of TerminalTextEffects, as in Omarchy's screensaver) until a key is pressed. It uses the terminal's colors, so it follows the theme.
+
+```sh
+screensaver                       # matrix rain, then the text
+screensaver --effect decrypt      # one effect; "random" picks one each round
+screensaver --text banner.txt     # another text
+```
+
+`./install.sh screensaver` installs it. ttfx has no binaries or Homebrew formula, so the step builds it with cargo (`brew install rust` if you have none) at the commit pinned as `TTFX_REF` in `scripts/common`. The default text is copied from `.config/screensaver/text.txt`; edit it in the repo and re-run `./install.sh configs`. There's no idle trigger yet: you start it yourself.
+
 ## Opening links
 
 Links open with **Shift+click** inside tmux in every terminal. That covers both URLs and the links programs print (`ls --hyperlink`, `gh`, Claude Code's file links). Only http, https and file links are opened.
