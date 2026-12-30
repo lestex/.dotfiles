@@ -43,6 +43,10 @@ screensaver --text banner.txt     # another text
 
 `./install.sh screensaver` installs it. ttfx has no binaries or Homebrew formula, so the step builds it with cargo (`brew install rust` if you have none) at the commit pinned as `TTFX_REF` in `scripts/common`. The default text is copied from `.config/screensaver/text.txt`; edit it in the repo and re-run `./install.sh configs`. There's no idle trigger yet: you start it yourself.
 
+## herdr
+
+`.config/herdr/config.toml` is copied to `~/.config/herdr`. herdr takes the terminal's colors, so it follows the theme like tmux. Its prefix is **Ctrl+A**, since herdr usually runs inside tmux, which owns Ctrl+B. Edit the file in the repo and re-run `./install.sh configs`; `herdr config check` validates it and `herdr server reload-config` applies it to a running herdr. herdr itself isn't installed by the installer.
+
 ## Opening links
 
 Links open with **Shift+click** inside tmux in every terminal. That covers both URLs and the links programs print (`ls --hyperlink`, `gh`, Claude Code's file links). Only http, https and file links are opened.
