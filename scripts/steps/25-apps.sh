@@ -14,5 +14,6 @@ apps=(
   vlc
   # slack
   telegram
+  codex # OpenAI's coding agent, a terminal app
 )
 brew_casks ${apps[@]+"${apps[@]}"}
