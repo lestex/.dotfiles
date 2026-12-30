@@ -1,0 +1,13 @@
+# herdr, the agent multiplexer. Copied to ~/.config/herdr by steps/70-configs;
+# `herdr config check` validates it, `herdr server reload-config` applies it.
+# `herdr --default-config` lists every setting.
+onboarding = false
+
+[theme]
+# The terminal's own palette, so herdr follows theme-switcher like tmux does.
+name = "terminal"
+auto_switch = false
+
+[keys]
+# tmux owns ctrl+b and herdr runs inside it, so herdr gets its own prefix.
+prefix = "ctrl+a"
