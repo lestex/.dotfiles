@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Base: configs into ~/.config, tmux plugin manager and link opener, vifm colors.
+# Base: configs into ~/.config, tmux plugin manager and link opener.
 #
 # Configs are copied, not linked: edit them in the repo and re-run this step.
 set -euo pipefail
@@ -28,11 +28,4 @@ if [ ! -d "$HOME/.config/tmux/plugins/tpm" ]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm"
 else
   pretty_print "${yellow}tmux plugin manager is already installed, skipping ...${neutral}"
-fi
-
-if [ ! -d "$HOME/.config/vifm/colors" ]; then
-  pretty_print "${green}Installing vifm color schemes${neutral}"
-  git clone https://github.com/vifm/vifm-colors "$HOME/.config/vifm/colors"
-else
-  pretty_print "${yellow}vifm color schemes are already installed, skipping ...${neutral}"
 fi

@@ -27,7 +27,6 @@ packages=(
   btop
   fastfetch
   mole
-  vifm
   ssh-copy-id
   telnet
   mpv # as a formula: its cask was disabled on 2026-09-01
