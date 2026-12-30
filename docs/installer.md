@@ -21,7 +21,7 @@ The steps are of two kinds, and `./install.sh --list` says which each one is:
 | Step | Kind | Installs and sets up |
 |---|---|---|
 | `homebrew` | base | Homebrew, then `brew update` |
-| `tools` | packages | coreutils, findutils, gnupg, gh, watch, tree, eza, htop, btop, fastfetch, mole, ssh-copy-id, telnet, mpv, ollama; plus git, bash, jq, gawk, fzf (base) |
+| `tools` | packages | coreutils, findutils, gnupg, gh, watch, tree, eza, htop, btop, fastfetch, mole, yazi, ssh-copy-id, telnet, mpv, ollama; plus git, bash, jq, gawk, fzf (base) |
 | `apps` | packages | Google Chrome, Bitwarden, Rectangle, Hidden Bar, VLC, Telegram (Slack is commented out) |
 | `terminals` | base | Ghostty, kitty, tmux, and Alacritty from its official release |
 | `shell` | base | oh-my-zsh with zsh-autosuggestions and zsh-syntax-highlighting, the Pure prompt, `~/.zshrc` and `~/.zshrc.d` ([Shell](shell.md)) |
