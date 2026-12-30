@@ -55,7 +55,7 @@ Ghostty has no profiles, so `.config/ghostty/herdr.conf` overrides only the comm
 open -na Ghostty --args --config-file="$HOME/.config/ghostty/herdr.conf"
 ```
 
-That window has no tmux, so use herdr's own prefix (Ctrl+A). It needs herdr at `$(brew --prefix)/bin/herdr`.
+That window has no tmux, so use herdr's own prefix (Ctrl+A). Links open with Ctrl+click there (Shift+click is the tmux windows' way, via `tmux-open-link`). It needs herdr at `$(brew --prefix)/bin/herdr`.
 
 ## Opening links
 
