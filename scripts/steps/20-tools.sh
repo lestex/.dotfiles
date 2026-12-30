@@ -27,7 +27,7 @@ packages=(
   btop
   fastfetch
   mole
-  vifm
+  yazi # file manager; its `y` wrapper is not set up here
   ssh-copy-id
   telnet
   mpv # as a formula: its cask was disabled on 2026-09-01
