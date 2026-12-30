@@ -47,6 +47,16 @@ screensaver --text banner.txt     # another text
 
 `.config/herdr/config.toml` is copied to `~/.config/herdr`. herdr takes the terminal's colors, so it follows the theme like tmux. Its prefix is **Ctrl+A**, since herdr usually runs inside tmux, which owns Ctrl+B. Edit the file in the repo and re-run `./install.sh configs`; `herdr config check` validates it and `herdr server reload-config` applies it to a running herdr. herdr itself isn't installed by the installer.
 
+### Ghostty with herdr
+
+Ghostty has no profiles, so `.config/ghostty/herdr.conf` overrides only the command (herdr instead of tmux) and is loaded on top of the main config by a second instance:
+
+```sh
+open -na Ghostty --args --config-file="$HOME/.config/ghostty/herdr.conf"
+```
+
+That window has no tmux, so use herdr's own prefix (Ctrl+A). It needs herdr at `$(brew --prefix)/bin/herdr`.
+
 ## Opening links
 
 Links open with **Shift+click** inside tmux in every terminal. That covers both URLs and the links programs print (`ls --hyperlink`, `gh`, Claude Code's file links). Only http, https and file links are opened.

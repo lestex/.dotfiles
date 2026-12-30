@@ -17,7 +17,7 @@ done
 # Ghostty and Alacritty need an absolute path for the command they launch
 # (GUI launches inherit no shell PATH) and the Homebrew prefix differs between
 # Apple Silicon and Intel.
-sed -i '' "s|@BREW_PREFIX@|$(brew --prefix)|g" "$HOME/.config/ghostty/config" "$HOME/.config/alacritty/alacritty.toml"
+sed -i '' "s|@BREW_PREFIX@|$(brew --prefix)|g" "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/herdr.conf" "$HOME/.config/alacritty/alacritty.toml"
 
 # Opens links on Shift+click inside tmux (bound in .config/tmux/tmux.conf).
 mkdir -p "$HOME/.local/bin"

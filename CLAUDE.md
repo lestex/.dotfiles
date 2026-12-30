@@ -33,6 +33,7 @@ Each step sources `scripts/common`, which `cd`s to the repo root itself, so step
 - Editing `~/.config/...` does not flow back to the repo. Edit the repo file, then re-run `./install.sh`.
 - Re-running the installer overwrites local tweaks under `~/.config`, `~/.zshrc` and the repo's files in `~/.zshrc.d`; other files in `~/.zshrc.d` are kept, so machine-local shell settings belong there.
 - `.config/herdr/config.toml` (herdr, which the installer does not install) sets the `terminal` theme, so herdr follows theme-switcher's palette like tmux, and the prefix `ctrl+a`, because herdr runs inside tmux, which owns `ctrl+b`.
+- `.config/ghostty/herdr.conf` is a second Ghostty "profile" (it overrides only `command`/`initial-command` with herdr, `@BREW_PREFIX@` substituted by `70-configs` like `config`), loaded by `open -na Ghostty --args --config-file=~/.config/ghostty/herdr.conf`.
 - Directories cloned into `~/.config` by the scripts (tmux tpm) are guarded by existence checks and are not tracked here.
 - Two files are templated rather than copied verbatim: `.config/ghostty/config` and `.config/alacritty/alacritty.toml` hold a `@BREW_PREFIX@` placeholder (the tmux path each terminal launches; kitty runs the login shell and uses its own tabs) that `steps/70-configs` rewrites with `sed` after the copy, because a terminal needs an absolute command path (GUI launches inherit no shell `PATH`) and the Homebrew prefix differs by architecture.
 
