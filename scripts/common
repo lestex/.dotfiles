@@ -99,3 +99,9 @@ THEME_ENGINE_REF=470ba00c2fc246eaa5903863d9a81c48225687e1
 # Since 4.6 the engine's wallpapers come from a repo of their own, fetched with
 # the engine and pinned the same way. Currently the v2026.12.28.1 release.
 THEME_BACKGROUNDS_REF=dd7df777f360f78b803f7e5ca1c1bab36f773ddd
+
+# The screensaver's effects come from ttfx, which has no binaries or Homebrew
+# formula, so steps/85-screensaver builds this commit with cargo. A full commit
+# SHA, currently the v0.5.1 release.
+TTFX_REPO=https://github.com/omacom/ttfx
+TTFX_REF=14ed2742596f0056b13e25d14a83ea851adc2294

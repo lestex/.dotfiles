@@ -32,6 +32,7 @@ The steps are of two kinds, and `./install.sh --list` says which each one is:
 | `configs` | base | everything in `.config/` into `~/.config`, tmux plugin manager, the tmux link opener, vifm color schemes |
 | `hotkeys` | base | Hammerspoon, for Cmd+Ctrl+T (terminal) and Cmd+Ctrl+B (browser), and terminal-switcher ([Hotkeys](hotkeys.md)) |
 | `fonts` | base + packages | Liga SFMono at 14pt and font-switcher (base); JetBrainsMono, Caskaydia, Meslo, FiraCode, VictorMono, Bitstream Vera, Iosevka ([Fonts](fonts.md)) |
+| `screensaver` | packages | the `screensaver` command and ttfx, built with cargo from the commit pinned in `scripts/common` (skipped without cargo; `brew install rust`) ([Terminals](terminals.md#screensaver)) |
 | `themes` | base | theme-switcher, the theme engine, tokyo-night on first run, btop/Neovim/VS Code/torrnado wiring ([Themes](themes.md)) |
 
 Commenting out a package only stops the installer from installing it. It doesn't uninstall anything already on the Mac; `brew uninstall` does that. Apps that follow the theme are wired up only when they're installed, so dropping Neovim, VS Code or btop is safe.
@@ -40,7 +41,7 @@ The order matters in places: `tools` brings the real `git` the later steps clone
 
 A Homebrew package is installed only when `brew list` doesn't show it; **nothing is ever upgraded**, so run `brew upgrade` yourself. Write a formula under the name `brew list` shows (`gnupg`, not its alias `gpg`), or it is reinstalled with a warning on every run.
 
-Language and tool versions are in `.config/mise/config.toml` (see [Shell](shell.md#languages-and-tools)). Other pinned versions sit in `scripts/common`: Alacritty (version and the checksum of its download), and the commits of the theme engine and its wallpapers repo.
+Language and tool versions are in `.config/mise/config.toml` (see [Shell](shell.md#languages-and-tools)). Other pinned versions sit in `scripts/common`: Alacritty (version and the checksum of its download), the ttfx commit, and the commits of the theme engine and its wallpapers repo.
 
 ## Re-running
 
