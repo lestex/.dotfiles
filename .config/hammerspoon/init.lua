@@ -3,6 +3,7 @@
 --
 --   Cmd+Ctrl+T   the terminal
 --   Cmd+Ctrl+B   the browser
+--   Cmd+Ctrl+H   Ghostty running herdr (ghostty/herdr.conf), a second instance
 --
 -- Each opens the app, or brings it to the front if it is already running.
 -- Cmd+Ctrl, because Cmd+T (new tab) and Cmd+B (bold) belong to the apps.
@@ -62,6 +63,21 @@ end
 
 hs.hotkey.bind({ "cmd", "ctrl" }, "t", open("terminal"))
 hs.hotkey.bind({ "cmd", "ctrl" }, "b", open("browser"))
+
+-- Ghostty with herdr is a separate Ghostty process started with
+-- ghostty/herdr.conf, so launchOrFocus would only find the tmux one: look for
+-- the process by its config argument, focus it, else start it.
+hs.hotkey.bind({ "cmd", "ctrl" }, "h", function()
+  local conf = os.getenv("HOME") .. "/.config/ghostty/herdr.conf"
+  local out = hs.execute("/usr/bin/pgrep -f '[g]hostty.*herdr\\.conf' | /usr/bin/head -n 1")
+  local pid = tonumber(out and out:match("%d+"))
+  local app = pid and hs.application.applicationForPID(pid)
+  if app then
+    app:activate()
+  else
+    hs.task.new("/usr/bin/open", nil, { "-na", "Ghostty", "--args", "--config-file=" .. conf }):start()
+  end
+end)
 
 -- Hammerspoon's own windows (Preferences, Console) are light unless told
 -- otherwise: follow macOS's Dark/Light, which theme-switcher sets per theme.

@@ -4,6 +4,7 @@
 |---|---|
 | Cmd+Ctrl+T | the terminal (Ghostty, or the one you choose) |
 | Cmd+Ctrl+B | the browser (Google Chrome) |
+| Cmd+Ctrl+H | Ghostty running herdr, its own window (see [Terminals](terminals.md#ghostty-with-herdr)) |
 
 Each one opens the app, or brings it to the front if it's already running. They work in every app, alongside Rectangle's window shortcuts. They use Cmd+Ctrl because Cmd+T (new tab) and Cmd+B (bold) belong to the apps.
 

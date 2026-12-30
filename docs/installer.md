@@ -30,7 +30,7 @@ The steps are of two kinds, and `./install.sh --list` says which each one is:
 | `cloud` | packages | gcloud-cli, kubectx, krew, k9s, helm, kind, podman |
 | `vscode` | packages | VS Code, the extensions Claude Code, Terraform and Python (which brings Pylance, debugpy and Python Environments), and its settings |
 | `configs` | base | everything in `.config/` into `~/.config`, tmux plugin manager, the tmux link opener |
-| `hotkeys` | base | Hammerspoon, for Cmd+Ctrl+T (terminal) and Cmd+Ctrl+B (browser), and terminal-switcher ([Hotkeys](hotkeys.md)) |
+| `hotkeys` | base | Hammerspoon, for Cmd+Ctrl+T (terminal) and Cmd+Ctrl+B (browser), Cmd+Ctrl+H (Ghostty with herdr), and terminal-switcher ([Hotkeys](hotkeys.md)) |
 | `fonts` | base + packages | Liga SFMono at 14pt and font-switcher (base); JetBrainsMono, Caskaydia, Meslo, FiraCode, VictorMono, Bitstream Vera, Iosevka ([Fonts](fonts.md)) |
 | `screensaver` | packages | the `screensaver` command and ttfx, built with cargo from the commit pinned in `scripts/common` (skipped without cargo; `brew install rust`) ([Terminals](terminals.md#screensaver)) |
 | `themes` | base | theme-switcher, the theme engine, tokyo-night on first run, btop/Neovim/VS Code/torrnado wiring ([Themes](themes.md)) |
