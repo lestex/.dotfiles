@@ -11,7 +11,6 @@ apps=(
   bitwarden
   rectangle
   hiddenbar
-  vlc
   # slack
   telegram
   codex # OpenAI's coding agent, a terminal app
