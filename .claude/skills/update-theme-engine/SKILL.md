@@ -87,7 +87,7 @@ If any copied setting changed, show the user the diff and ask whether to port it
 
 Update in the same commit:
 - `docs/themes.md`: the sentence naming the pinned release.
-- `CLAUDE.md`, the theme-switcher paragraph: new stand-ins, shims, base tools or wallpaper handling.
+- `AGENTS.md`, the theme-switcher paragraph: new stand-ins, shims, base tools or wallpaper handling.
 - `docs/installer.md`: when the base tools change, in the base sentence and the `tools` row.
 - `docs/themes.md`: new user-visible behavior.
 
