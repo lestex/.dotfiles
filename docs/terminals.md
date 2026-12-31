@@ -24,6 +24,7 @@ Terminal-specific keys:
 |---|---|
 | Ctrl+B | prefix |
 | prefix r | reload `~/.config/tmux/tmux.conf` |
+| prefix b | hide or show the status bar (handy when running herdr inside tmux) |
 | prefix x | close the pane |
 | prefix & | close the window |
 | drag | select text; it's copied to the macOS clipboard |
